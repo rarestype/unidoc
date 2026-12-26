@@ -23,6 +23,31 @@ import UnidocTesting
         }
     }
 
+    /// Logging in again should not overwrite an existing user’s access level.
+    @Test static func UserLevelPersistence() async throws {
+        let database: Mongo.Database = "Users"
+        try await database.withTemporaryUnidocDatabase { (unidoc: Unidoc.DB) in
+            let account: Unidoc.Account = .init(type: .github, user: 42)
+            let symbol: String = "example"
+
+            let inserted: Unidoc.UserSecrets = try await unidoc.users.update(
+                user: .init(id: account, level: .administratrix, symbol: symbol)
+            )
+            let session: Unidoc.UserSession = .web(
+                .init(id: account, cookie: inserted.cookie, symbol: symbol)
+            )
+
+            #expect(try await unidoc.users.validate(user: session)?.level == .administratrix)
+
+            let updated: Unidoc.UserSecrets = try await unidoc.users.update(
+                user: .init(id: account, level: .human, symbol: symbol)
+            )
+
+            #expect(updated.cookie == inserted.cookie)
+            #expect(try await unidoc.users.validate(user: session)?.level == .administratrix)
+        }
+    }
+
     @Test static func PackageAliasing() async throws {
         let database: Mongo.Database = "Packages"
         try await database.withTemporaryUnidocDatabase { (unidoc: Unidoc.DB) in
