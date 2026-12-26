@@ -49,7 +49,11 @@ extension Unidoc.UserIndexOperation {
                     from: "/user",
                     with: .token(self.token)
                 )
-                return .init(github: user, initialLimit: server.db.settings.apiLimitPerReset)
+                return .init(
+                    github: user,
+                    initialLimit: server.db.settings.apiLimitPerReset,
+                    level: server.db.settings.initialLevel(github: user.id)
+                )
             }
 
             let db: Unidoc.DB = try await server.db.session()

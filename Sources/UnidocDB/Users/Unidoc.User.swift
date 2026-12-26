@@ -50,21 +50,33 @@ extension Unidoc.User {
         self.githubInstallation = appInstallation.id
     }
 
-    @inlinable public init(github user: GitHub.User, initialLimit: Int) {
-        self.init(github: user.id, symbol: user.profile.login)
+    @inlinable public init(
+        github user: GitHub.User,
+        initialLimit: Int,
+        level: Level = .human
+    ) {
+        self.init(github: user.id, symbol: user.profile.login, level: level)
         self.apiLimitLeft = initialLimit
         self.github = user.profile
     }
 
-    @inlinable init(github id: UInt32, symbol: String) {
-        /// r u taylor swift?
-        let level: Unidoc.User.Level = id == 2556986 ? .administratrix : .human
+    @inlinable init(
+        github id: UInt32,
+        symbol: String,
+        level: Level = .human
+    ) {
         let id: Unidoc.Account = .init(type: .github, user: id)
         self.init(id: id, level: level, symbol: symbol)
     }
 
     @inlinable public init(machine: UInt32) {
         self.init(id: .init(type: .unidoc, user: machine), level: .machine)
+    }
+}
+extension Unidoc.DatabaseSettings {
+    /// The initial access level for a GitHub user registering for the first time.
+    @inlinable public func initialLevel(github id: UInt32) -> Unidoc.User.Level {
+        self.administrators.contains(id) ? .administratrix : .human
     }
 }
 extension Unidoc.User {
@@ -128,16 +140,16 @@ extension Unidoc.User: BSONDocumentDecodable {
 }
 extension Unidoc.User {
     static func += (u: inout Mongo.UpdateEncoder, self: Self) {
-        //  Set the fields individually, to avoid overwriting session cookie and/or
-        //  generated API keys.
+        //  Set the fields individually, to avoid overwriting session cookie, generated
+        //  API keys, and/or an existing user’s access level.
         u[.set] {
             $0[Self[.id]] = self.id
-            $0[Self[.level]] = self.level
             $0[Self[.symbol]] = self.symbol
             $0[Self[.github]] = self.github
             $0[Self[.githubInstallation]] = self.githubInstallation
         }
         u[.setOnInsert] {
+            $0[Self[.level]] = self.level
             $0[Self[.apiLimitLeft]] = self.apiLimitLeft
             $0[Self[.apiKey]] = self.apiKey
 

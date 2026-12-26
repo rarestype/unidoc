@@ -66,7 +66,11 @@ extension Unidoc.UpdatePackageRuleOperation: Unidoc.RestrictedOperation {
             }
 
             let registered: Unidoc.UserSecrets = try await db.users.update(
-                user: .init(github: user, initialLimit: server.db.settings.apiLimitPerReset)
+                user: .init(
+                    github: user,
+                    initialLimit: server.db.settings.apiLimitPerReset,
+                    level: server.db.settings.initialLevel(github: user.id)
+                )
             )
 
             package = try await db.packages.insert(
