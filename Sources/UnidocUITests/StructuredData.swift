@@ -3,9 +3,10 @@ import HTTP
 import ISO
 import Testing
 import Unidoc
+import UnidocQueries
 import UnidocRecords
 import UnidocRender
-@testable import UnidocUI
+import UnidocUI
 import UnixTime
 
 @Suite struct StructuredData {
@@ -92,13 +93,25 @@ import UnixTime
 
     @Test func notFoundPageIsNotGated() {
         let context: Unidoc.PeripheralPageContext = Self.makeContext()
-        let page: Unidoc.DocsEndpoint.NotFoundPage = .init(
-            context,
-            sidebar: .module(volume: context.volume, origin: nil, tree: nil)
+        let endpoint: Unidoc.DocsEndpoint = .init(
+            query: .init(
+                volume: .init("example"),
+                vertex: .init(stem: "missing", hash: nil)
+            )
         )
-        let rendered: String = Self.html(
-            of: page.resource(format: Self.makeFormat(preview: false))
+        let response: HTTP.ServerResponse = endpoint.failure(
+            matches: [],
+            tree: nil,
+            with: context,
+            format: Self.makeFormat(preview: false)
         )
+        guard
+        case .resource(let resource, status: 404) = response else {
+            Issue.record("Expected 404 resource response")
+            return
+        }
+
+        let rendered: String = Self.html(of: resource)
 
         #expect(rendered.contains("<script type='application/ld+json'>"))
         #expect(!rendered.contains("isAccessibleForFree"))
