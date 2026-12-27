@@ -718,6 +718,17 @@ let package: Package = .init(
             ]
         ),
 
+        .testTarget(
+            name: "UnidocUITests",
+            dependencies: [
+                .target(name: "UnidocUI"),
+                .product(name: "HTML", package: "swift-dom"),
+                .product(name: "HTTP", package: "servit"),
+                .product(name: "ISO", package: "u"),
+                .product(name: "UnixTime", package: "u"),
+            ]
+        ),
+
         .target(name: "guides", path: "Guides"),
     ]
 )

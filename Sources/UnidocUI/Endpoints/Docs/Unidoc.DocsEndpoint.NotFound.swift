@@ -20,6 +20,8 @@ extension Unidoc.DocsEndpoint.NotFoundPage: Unidoc.RenderablePage, Unidoc.Dynami
     var title: String { "Symbol not found · \(self.volume.title) documentation" }
 }
 extension Unidoc.DocsEndpoint.NotFoundPage: Unidoc.VertexPage {
+    var gated: Bool { false }
+
     func main(_ main: inout HTML.ContentEncoder, format: Unidoc.RenderFormat) {
         main[.section] {
             $0[.p] {

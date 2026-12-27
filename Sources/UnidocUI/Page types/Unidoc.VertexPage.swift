@@ -12,6 +12,7 @@ extension Unidoc {
 
         var sidebar: Sidebar { get }
         var context: Context { get }
+        var gated: Bool { get }
 
         func main(_: inout HTML.ContentEncoder, format: RenderFormat)
     }
@@ -20,6 +21,8 @@ extension Unidoc.VertexPage where Self: Unidoc.StaticPage {
     @inlinable public var canonicalURI: URI? { self.context.canonical?.uri }
 }
 extension Unidoc.VertexPage {
+    public var gated: Bool { true }
+
     var volume: Unidoc.VolumeMetadata { self.context.volume }
 
     public func head(augmenting head: inout HTML.ContentEncoder, format: Unidoc.RenderFormat) {
@@ -41,7 +44,9 @@ extension Unidoc.VertexPage {
         }
 
         head[unsafe: .script] = format.assets.script(volumes: json)
-        head[unsafe: .script] { $0.type = "ld+json" } = self.context.structuredData
+        head[unsafe: .script] {
+            $0.type = "application/ld+json"
+        } = self.context.structuredData(gated: !format.preview && self.gated)
     }
 
     public func body(_ body: inout HTML.ContentEncoder, format: Unidoc.RenderFormat) {
@@ -96,7 +101,14 @@ extension Unidoc.VertexPage {
 
         body[.div, { $0.class = "app" }] {
             $0[.div] { $0.class = "sidebar" ; $0.id = "sidebar-intrapage" }
-            $0[.main] { self.main(&$0, format: format) }
+            $0[
+                .main,
+                {
+                    if !format.preview && self.gated {
+                        $0.class = "gated"
+                    }
+                }
+            ] { self.main(&$0, format: format) }
             $0[.div] { $0.class = "sidebar" ; $0.id = "sidebar-interpage" } = self.sidebar
         }
 
