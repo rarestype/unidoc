@@ -30,7 +30,9 @@ extension Unidoc.BlogEndpoint.ArticlePage: Unidoc.RenderablePage {
     func head(augmenting head: inout HTML.ContentEncoder, format: Unidoc.RenderFormat) {
         //  We need this for the relative links to work.
         head[.base] { $0.href = "\(self.location)/" ; $0.target = "_self" }
-        head[unsafe: .script] { $0.type = "ld+json" } = self.context.structuredData
+        head[unsafe: .script] {
+            $0.type = "application/ld+json"
+        } = self.context.structuredData(gated: !format.preview)
     }
 }
 extension Unidoc.BlogEndpoint.ArticlePage: Unidoc.StaticPage {
@@ -48,7 +50,14 @@ extension Unidoc.BlogEndpoint.ArticlePage: Unidoc.StaticPage {
         }
 
         body[.div, { $0.class = "app" }] {
-            $0[.main] {
+            $0[
+                .main,
+                {
+                    if !format.preview {
+                        $0.class = "gated"
+                    }
+                }
+            ] {
                 $0[.header, { $0.class = "hero" }] {
                     $0[.h1] = self.apex.headline.safe
                     $0[.time] { $0.class = "byline" } = self.context.byline(format.locale)

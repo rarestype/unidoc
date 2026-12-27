@@ -1,5 +1,6 @@
 import HTML
 import ISO
+import JSON
 import LexicalPaths
 import MarkdownABI
 import MarkdownRendering
@@ -9,23 +10,23 @@ import UnixCalendar
 import URI
 
 extension Unidoc.VertexContext {
-    var structuredData: String {
-        if  let tagged: Timestamp = self.volume.commit?.date?.timestamp {
-            """
-            {
-            "@context": "https://schema.org",
-            "@type": "Article",
-            "datePublished": "\(tagged.date)"
+    func structuredData(gated: Bool) -> String {
+        let json: JSON = .object {
+            $0["@context"] = "https://schema.org"
+            $0["@type"] = "Article"
+            if  let tagged: Timestamp = self.volume.commit?.date?.timestamp {
+                $0["datePublished"] = "\(tagged.date)"
             }
-            """
-        } else {
-            """
-            {
-            "@context": "https://schema.org",
-            "@type": "Article"
+            if  gated {
+                $0["isAccessibleForFree"] = false
+                $0["hasPart"] { (part: inout JSON.ObjectEncoder<Any>) in
+                    part["@type"] = "WebPageElement"
+                    part["isAccessibleForFree"] = false
+                    part["cssSelector"] = ".gated"
+                }
             }
-            """
         }
+        return "\(json)"
     }
 
     func byline(_ locale: ISO.Locale) -> Unidoc.Byline? {
