@@ -4,6 +4,7 @@ import HTTP
 import MongoDB
 import UnidocDB
 import UnidocRecords
+import URI
 
 extension Unidoc {
     /// `UserIndexOperation` is rarely used on its own; its main purpose is to assist the
@@ -17,7 +18,11 @@ extension Unidoc {
         init(token: String, flow: LoginFlow, from: String = "\(Unidoc.ServerRoot.account)") {
             self.token = token
             self.flow = flow
-            self.from = from
+            if  let uri: URI = .init(from), uri.isReturnPath {
+                self.from = "\(uri)"
+            } else {
+                self.from = "\(Unidoc.ServerRoot.account)"
+            }
         }
     }
 }
