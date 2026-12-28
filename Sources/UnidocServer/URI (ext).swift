@@ -15,7 +15,7 @@ extension URI {
         description.hasPrefix("/"),
         !description.hasPrefix("//"),
         let uri: Self = .init(description),
-        uri.isReturnPath else {
+            uri.isReturnPath else {
             return nil
         }
         return uri
