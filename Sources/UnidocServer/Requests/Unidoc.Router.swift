@@ -103,7 +103,7 @@ extension Unidoc.Router {
             if  allowed {
                 return .pipeline(Unidoc.HomeEndpoint.init(query: .init(limit: 16)))
             } else {
-                return .sync(redirect: .login)
+                return .sync(redirect: .login(from: self.uri))
             }
         }
 
@@ -121,7 +121,7 @@ extension Unidoc.Router {
             case .lunr: break
             case .render: break
             case .robots_txt: break
-            default: return .sync(redirect: .login)
+            default: return .sync(redirect: .login(from: self.uri))
             }
         }
 
@@ -254,7 +254,7 @@ extension Unidoc.Router {
             return .unordered(Unidoc.UserAdminOperation.init(account: account))
         } else {
             guard case .web(let session?, _) = self.authorization else {
-                return .sync(redirect: .temporary("\(Unidoc.ServerRoot.login)"))
+                return .sync(redirect: .login(from: Unidoc.ServerRoot.account.uri))
             }
 
             return .pipeline(Unidoc.UserSettingsEndpoint.init(query: .current(session)))
@@ -707,11 +707,18 @@ extension Unidoc.Router {
 }
 extension Unidoc.Router {
     private func login() -> Unidoc.AnyOperation {
-        .unordered(Unidoc.LoginOperation.init(flow: .sso))
+        var from: URI = Unidoc.ServerRoot.account.uri
+        if  let path: String = self.uri.query?.parameters.first(
+                where: { $0.key == "from" }
+            )?.value,
+            let uri: URI = .returnPath(path) {
+            from = uri
+        }
+        return .unordered(Unidoc.LoginOperation.init(flow: .sso, from: from))
     }
     private func login(form: URI.QueryEncodedForm) -> Unidoc.AnyOperation {
         if  let path: String = form.parameters.first?.value,
-            let path: URI = .init(path) {
+            let path: URI = .returnPath(path) {
             return .unordered(Unidoc.LoginOperation.init(flow: .sso, from: path))
         } else {
             return .sync(error: "Cannot parse login form data: missing return path\n")

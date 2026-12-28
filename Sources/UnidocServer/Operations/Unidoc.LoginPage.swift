@@ -15,7 +15,7 @@ extension Unidoc {
         init(client: String, flow: LoginFlow, from: URI) {
             self.client = client
             self.flow = flow
-            self.from = from
+            self.from = from.isReturnPath ? from : Unidoc.ServerRoot.account.uri
         }
     }
 }
@@ -83,7 +83,11 @@ extension Unidoc.LoginPage: Unidoc.ApplicationPage {
             $0[.input] {
                 $0.type = "hidden"
                 $0.name = "redirect_uri"
-                $0.value = "\(format.origin)/auth/github?from=\(self.from)&flow=\(self.flow)"
+                $0.value = """
+                \(format.origin)/auth/github?from=\(self.from.returnPathEncoded)&flow=\(
+                    self.flow
+                )
+                """
             }
 
             //  Note, for some reason, setting the `redirect_uri` to 127.0.0.1 does not work,

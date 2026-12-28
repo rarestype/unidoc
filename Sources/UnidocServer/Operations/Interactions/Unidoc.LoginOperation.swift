@@ -11,7 +11,7 @@ extension Unidoc {
 
         init(flow: LoginFlow, from path: URI = ServerRoot.account.uri) {
             self.flow = flow
-            self.path = path
+            self.path = path.isReturnPath ? path : ServerRoot.account.uri
         }
     }
 }
