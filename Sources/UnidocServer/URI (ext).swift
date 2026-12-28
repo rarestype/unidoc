@@ -8,6 +8,19 @@ extension URI {
         return path.hasPrefix("/") && !path.hasPrefix("//")
     }
 
+    /// Parses a raw post-login return path. Rejects empty or query-only strings, which
+    /// ``URI/Rule`` would otherwise turn into paths on this site.
+    static func returnPath(_ description: String) -> Self? {
+        guard
+        description.hasPrefix("/"),
+        !description.hasPrefix("//"),
+        let uri: Self = .init(description),
+        uri.isReturnPath else {
+            return nil
+        }
+        return uri
+    }
+
     /// Percent-encodes this URI for embedding as a query parameter value.
     var returnPathEncoded: String {
         func hex(_ value: UInt8) -> UInt8 {

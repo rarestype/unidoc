@@ -711,14 +711,14 @@ extension Unidoc.Router {
         if  let path: String = self.uri.query?.parameters.first(
                 where: { $0.key == "from" }
             )?.value,
-            let uri: URI = .init(path) {
+            let uri: URI = .returnPath(path) {
             from = uri
         }
         return .unordered(Unidoc.LoginOperation.init(flow: .sso, from: from))
     }
     private func login(form: URI.QueryEncodedForm) -> Unidoc.AnyOperation {
         if  let path: String = form.parameters.first?.value,
-            let path: URI = .init(path) {
+            let path: URI = .returnPath(path) {
             return .unordered(Unidoc.LoginOperation.init(flow: .sso, from: path))
         } else {
             return .sync(error: "Cannot parse login form data: missing return path\n")

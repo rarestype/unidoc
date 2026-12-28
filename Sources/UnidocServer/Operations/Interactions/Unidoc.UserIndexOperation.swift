@@ -18,7 +18,7 @@ extension Unidoc {
         init(token: String, flow: LoginFlow, from: String = "\(Unidoc.ServerRoot.account)") {
             self.token = token
             self.flow = flow
-            if  let uri: URI = .init(from), uri.isReturnPath {
+            if  let uri: URI = .returnPath(from) {
                 self.from = "\(uri)"
             } else {
                 self.from = "\(Unidoc.ServerRoot.account)"
